@@ -1,0 +1,38 @@
+name: Moogwai Plugin CI
+description: moogwai-plugin-ci control over a plugin
+
+inputs:
+  path:
+    description: Plugin folder
+    default: plugin
+  php-version:
+    description: PHP Version
+    default: '8.1'
+
+runs:
+  using: composite
+  steps:
+    - uses: shivammathur/setup-php@v2
+      with:
+        php-version: ${{ inputs.php-version }}
+        coverage: none
+
+    - name: PHP Lint
+      if: ${{ !cancelled() }}
+      shell: bash
+      run: php "$GITHUB_ACTION_PATH/moogwai-plugin-ci.phar" phplint "./${{ inputs.path }}"
+
+    - name: PHP Mess Detector
+      if: ${{ !cancelled() }}
+      shell: bash
+      run: php "$GITHUB_ACTION_PATH/moogwai-plugin-ci.phar" phpmd "./${{ inputs.path }}"
+
+    - name: Moogwai Code Checker
+      if: ${{ !cancelled() }}
+      shell: bash
+      run: php "$GITHUB_ACTION_PATH/moogwai-plugin-ci.phar" phpcs --max-warnings 0 "./${{ inputs.path }}"
+
+    - name: Check upgrade savepoints
+      if: ${{ !cancelled() }}
+      shell: bash
+      run: php "$GITHUB_ACTION_PATH/moogwai-plugin-ci.phar" savepoints "./${{ inputs.path }}"
